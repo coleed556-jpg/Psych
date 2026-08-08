@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0c0d12">
+<title>PSYCHOSCOPE — Study Lab</title>
+
+<!-- PDF.js: funciona melhor hospedado em HTTPS (ex.: GitHub Pages) -->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+
+<style>
+:root{
+  --bg:#0c0d12;--panel:#14161d;--panel2:#1b1e27;--line:#2a2e39;
+  --text:#f4f1ec;--muted:#9ca2b0;--accent:#a78bfa;--accent2:#67e8f9;
+  --good:#86efac;--warn:#fde68a;--bad:#fda4af;--shadow:0 18px 60px rgba(0,0,0,.35);
+  --r:20px
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%;background:var(--bg);color:var(--text);font-family:Inter,ui-sans-serif,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif}
+body{padding-bottom:84px}
+button,input,textarea,select{font:inherit}
+button{cursor:pointer}
+a{color:inherit}
+.hidden{display:none!important}
+.app{max-width:920px;margin:auto;padding:18px 16px 40px}
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:20px}
+.brand{font-weight:950;letter-spacing:.12em}.brand small{display:block;color:var(--muted);font-size:9px;letter-spacing:.1em;margin-top:2px}
+.avatar{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;background:linear-gradient(145deg,#2b2141,#17242d);border:1px solid #40384d;font-weight:900}
+.hero{padding:20px;border:1px solid var(--line);border-radius:28px;background:
+radial-gradient(circle at 90% 0%,rgba(167,139,250,.14),transparent 35%),
+linear-gradient(160deg,#151721,#101117);box-shadow:var(--shadow)}
+.hero h1{font-size:32px;line-height:1.02;margin:0 0 8px;letter-spacing:-.045em}
+.hero p{margin:0;color:var(--muted);line-height:1.45}
+.eyebrow{font-size:10px;color:var(--accent2);font-weight:900;letter-spacing:.13em;text-transform:uppercase;margin-bottom:9px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px;margin-top:13px}
+.card{border:1px solid var(--line);background:var(--panel);border-radius:var(--r);padding:15px}
+.card.press{transition:.16s transform,.16s border-color}.card.press:active{transform:scale(.98)}.card.press:hover{border-color:#4b4459}
+.card h3{margin:0 0 5px;font-size:15px}.card p{margin:0;color:var(--muted);font-size:12px;line-height:1.4}
+.icon{width:38px;height:38px;border-radius:12px;background:var(--panel2);display:grid;place-items:center;margin-bottom:11px;font-size:18px}
+.sectionTitle{display:flex;align-items:end;justify-content:space-between;gap:10px;margin:24px 0 10px}
+.sectionTitle h2{margin:0;font-size:20px;letter-spacing:-.025em}.sectionTitle span{font-size:11px;color:var(--muted)}
+.pill{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);border-radius:999px;padding:7px 10px;font-size:11px;color:var(--muted);background:#111319}
+.progress{height:7px;border-radius:999px;background:#282b35;overflow:hidden}.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--accent),var(--accent2));border-radius:inherit}
+.row{display:flex;gap:9px;align-items:center}.row.wrap{flex-wrap:wrap}.row>*{min-width:0}
+.btn{border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:11px 13px;border-radius:14px;font-weight:800}
+.btn.primary{background:var(--accent);color:#0b0910;border-color:transparent}
+.btn.ghost{background:transparent}.btn.danger{color:var(--bad)}.btn.small{padding:8px 10px;font-size:11px}
+.input,.textarea,.select{width:100%;border:1px solid var(--line);background:#0f1117;color:var(--text);border-radius:14px;padding:12px 13px;outline:none}
+.textarea{min-height:110px;resize:vertical}
+.input:focus,.textarea:focus,.select:focus{border-color:#665889}
+.tabs{display:flex;gap:8px;overflow:auto;padding-bottom:4px;margin-bottom:14px;scrollbar-width:none}.tabs::-webkit-scrollbar{display:none}
+.tab{white-space:nowrap;border:1px solid var(--line);background:var(--panel);color:var(--muted);border-radius:999px;padding:9px 12px;font-size:11px;font-weight:900}
+.tab.active{background:var(--text);color:#111;border-color:var(--text)}
+.screen{display:none}.screen.active{display:block;animation:fade .22s ease}
+@keyframes fade{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+.bottom{position:fixed;z-index:50;left:50%;transform:translateX(-50%);bottom:0;width:min(100%,920px);padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:linear-gradient(180deg,rgba(12,13,18,.1),rgba(12,13,18,.97) 30%);backdrop-filter:blur(15px)}
+.nav{display:grid;grid-template-columns:repeat(5,1fr);border:1px solid var(--line);background:#11131a;border-radius:20px;padding:6px;box-shadow:var(--shadow)}
+.nav button{border:0;background:transparent;color:var(--muted);padding:8px 4px;border-radius:14px;font-size:9px;font-weight:850}.nav button b{display:block;font-size:16px;margin-bottom:2px}.nav button.active{background:var(--panel2);color:var(--text)}
+.list{display:grid;gap:9px}
+.item{display:flex;align-items:center;gap:12px;border:1px solid var(--line);background:var(--panel);border-radius:17px;padding:11px}
+.item .grow{flex:1;min-width:0}.item b,.item span{display:block}.item span{color:var(--muted);font-size:11px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.bookCover{width:51px;height:72px;object-fit:cover;border-radius:7px;background:linear-gradient(140deg,#352b49,#152831);box-shadow:0 7px 20px rgba(0,0,0,.25);flex:none}
+.fakeCover{width:51px;height:72px;border-radius:7px;background:linear-gradient(140deg,#352b49,#152831);display:grid;place-items:center;text-align:center;padding:5px;font-weight:900;font-size:9px;flex:none}
+.tag{display:inline-block;border:1px solid var(--line);border-radius:999px;padding:4px 7px;color:var(--muted);font-size:9px;margin:2px 2px 0 0}
+.metric{font-size:26px;font-weight:950;letter-spacing:-.04em}.metricLabel{font-size:10px;color:var(--muted)}
+.noteType{font-size:9px;font-weight:950;color:var(--accent2);text-transform:uppercase;letter-spacing:.08em}
+.saved{position:fixed;z-index:100;right:16px;bottom:91px;padding:9px 12px;border:1px solid #3d4450;background:#171a22;border-radius:999px;color:var(--good);font-size:11px;font-weight:900;opacity:0;transform:translateY(7px);transition:.2s;pointer-events:none}.saved.show{opacity:1;transform:none}
+.modal{position:fixed;z-index:80;inset:0;background:rgba(5,6,8,.82);backdrop-filter:blur(9px);display:none;align-items:flex-end}
+.modal.show{display:flex}.modalSheet{width:100%;max-width:920px;margin:auto;background:#101218;border:1px solid var(--line);border-radius:28px 28px 0 0;max-height:92vh;overflow:auto;padding:18px 16px 30px}
+.modalHead{position:sticky;top:0;z-index:2;display:flex;justify-content:space-between;align-items:center;padding:4px 0 12px;background:#101218}
+.modalHead h2{margin:0;font-size:19px}.close{width:38px;height:38px;border-radius:50%;border:1px solid var(--line);background:var(--panel2);color:var(--text)}
+.pdfCanvasWrap{background:#242630;border-radius:16px;padding:8px;overflow:auto;text-align:center}.pdfCanvasWrap canvas{max-width:100%;height:auto;background:white;border-radius:5px}
+.callout{border-left:3px solid var(--accent);background:#15151e;padding:12px 13px;border-radius:0 14px 14px 0;font-size:12px;color:#c9c5d0;line-height:1.5}
+.neuroStage{position:relative;border:1px solid var(--line);border-radius:24px;background:radial-gradient(circle at center,#1d2030,#11131a);min-height:330px;overflow:hidden}
+.brainSvg{width:100%;height:330px}.brainBase{fill:#242838;stroke:#4b5168;stroke-width:2}.brainNode{fill:#a78bfa;stroke:#e9ddff;stroke-width:2;cursor:pointer}.brainNode.secondary{fill:#67e8f9}.brainNodeText{font-size:11px;fill:#e8e5ee;font-weight:800;pointer-events:none}
+.labBox{text-align:center;padding:24px 14px}.stroopWord{font-size:44px;font-weight:950;letter-spacing:.05em;margin:25px 0}
+.answerGrid{display:grid;grid-template-columns:repeat(2,1fr);gap:9px}
+.quizQ{font-size:20px;font-weight:900;line-height:1.3;margin:10px 0 16px}
+.option{width:100%;text-align:left;border:1px solid var(--line);background:var(--panel);color:var(--text);padding:12px;border-radius:14px;margin:6px 0}
+.option.correct{border-color:#3d8d5b;color:var(--good)}.option.wrong{border-color:#914855;color:var(--bad)}
+.mapWrap{position:relative;height:510px;border:1px solid var(--line);border-radius:24px;overflow:hidden;background:
+radial-gradient(circle at 25% 20%,rgba(167,139,250,.11),transparent 25%),
+radial-gradient(circle at 75% 70%,rgba(103,232,249,.08),transparent 30%),#0e1016}
+#bookMap{width:100%;height:100%;touch-action:none}
+.mapLine{stroke:#4d5365;stroke-width:1.2;opacity:.75}.mapLine.strong{stroke:#a78bfa;stroke-width:2}
+.mapNode{cursor:pointer}.mapNode rect{fill:#1a1c25;stroke:#4b5060;stroke-width:1.5}.mapNode.owned rect{stroke:#a78bfa;stroke-width:2.5}.mapNode text{fill:#eeeaf1;font-size:9px;font-weight:800;pointer-events:none}
+.bookImage{pointer-events:none}
+.mapHint{position:absolute;left:10px;bottom:10px;background:rgba(15,17,23,.85);border:1px solid var(--line);border-radius:999px;padding:7px 9px;color:var(--muted);font-size:9px}
+.profileHead{display:flex;gap:14px;align-items:center}.profileAvatar{width:76px;height:76px;border-radius:25px;background:linear-gradient(145deg,#32274a,#173039);display:grid;place-items:center;font-size:28px;font-weight:950;border:1px solid #51475f}
+.knowledge{display:flex;gap:8px;overflow:auto;padding:5px 0 9px}.knowledge .k{min-width:120px;border:1px solid var(--line);border-radius:15px;padding:11px;background:var(--panel)}
+.readerSearch{display:flex;gap:8px}.readerSearch .input{flex:1}
+@media(min-width:700px){.grid{grid-template-columns:repeat(4,1fr)}.modal{align-items:center}.modalSheet{border-radius:28px;max-height:90vh}.hero h1{font-size:42px}}
+</style>
+</head>
+<body>
+<div class="app">
+  <header class="topbar">
+    <div class="brand">PSYCHOSCOPE<small>PERSONAL PSYCHOLOGY LAB</small></div>
+    <button class="avatar" id="topAvatar" onclick="go('profile')">?</button>
+  </header>
+
+  <!-- HOME -->
+  <main id="home" class="screen active">
+    <section class="hero">
+      <div class="eyebrow">Your study space</div>
+      <h1 id="hello">Boa noite.</h1>
+      <p>Construa uma rede entre o que você lê, o que você entende e o que ainda precisa revisar.</p>
+      <div style="margin-top:16px">
+        <div class="row" style="justify-content:space-between;font-size:11px;color:var(--muted)"><span>Meta semanal</span><span id="weeklyLabel">0 / 5 sessões</span></div>
+        <div class="progress" style="margin-top:7px"><i id="weeklyBar"></i></div>
+      </div>
+    </section>
+
+    <div class="grid">
+      <div class="card press" onclick="go('learn')"><div class="icon">⌘</div><h3>Learn</h3><p>Aulas, conceitos e seus livros.</p></div>
+      <div class="card press" onclick="openModule('cases')"><div class="icon">◫</div><h3>Cases</h3><p>Raciocínio em casos fictícios.</p></div>
+      <div class="card press" onclick="openModule('lab')"><div class="icon">◉</div><h3>Lab</h3><p>Experimentos de cognição.</p></div>
+      <div class="card press" onclick="openModule('review')"><div class="icon">↻</div><h3>Review</h3><p>Quiz, flashcards e diferenças.</p></div>
+    </div>
+
+    <div class="sectionTitle"><h2>Continue</h2><span id="continueMeta">Seu próximo passo</span></div>
+    <div class="card">
+      <div class="eyebrow">Recommended</div>
+      <h3 id="continueTitle" style="font-size:19px;margin:0 0 6px">Working Memory</h3>
+      <p id="continueText">Revise o modelo de memória de trabalho e conecte-o ao seu mapa.</p>
+      <button class="btn primary" style="margin-top:12px" onclick="openLesson('working-memory')">CONTINUE</button>
+    </div>
+
+    <div class="sectionTitle"><h2>Recent notes</h2><span onclick="go('notes')">ver todas</span></div>
+    <div id="homeNotes" class="list"></div>
+  </main>
+
+  <!-- LEARN -->
+  <main id="learn" class="screen">
+    <div class="sectionTitle"><h2>Learn</h2><span>teoria + biblioteca</span></div>
+    <div class="tabs" id="learnTabs">
+      <button class="tab active" data-sub="lessons">Lessons</button>
+      <button class="tab" data-sub="books">My Books</button>
+      <button class="tab" data-sub="map">Book Map</button>
+      <button class="tab" data-sub="sources">Sources</button>
+    </div>
+
+    <section id="learn-lessons" class="learnSub">
+      <div class="input" style="color:var(--muted);margin-bottom:12px" onclick="this.innerHTML='<input autofocus class=&quot;input&quot; style=&quot;border:0;padding:0&quot; placeholder=&quot;Buscar conceito…&quot; oninput=&quot;filterLessons(this.value)&quot;>'">⌕ Buscar conceito, teoria ou autor…</div>
+      <div id="lessonList" class="list"></div>
+    </section>
+
+    <section id="learn-books" class="learnSub hidden">
+      <div class="card">
+        <div class="eyebrow">Your library</div>
+        <h3 style="margin-top:0">Adicione livros ou PDFs que você já tem.</h3>
+        <div class="row wrap">
+          <button class="btn primary" onclick="document.getElementById('pdfInput').click()">＋ IMPORT PDF</button>
+          <button class="btn" onclick="openBookSearch()">⌕ SEARCH BOOK</button>
+        </div>
+        <input id="pdfInput" type="file" accept="application/pdf" hidden>
+        <div id="pdfProgress" class="callout hidden" style="margin-top:12px"></div>
+      </div>
+      <div class="sectionTitle"><h2>Library</h2><span id="libraryCount">0 books</span></div>
+      <div id="libraryList" class="list"></div>
+    </section>
+
+    <section id="learn-map" class="learnSub hidden">
+      <div class="row wrap" style="margin-bottom:10px">
+        <button class="btn small primary" onclick="openBookSearch()">＋ BOOK</button>
+        <button class="btn small" onclick="fitMap()">FIT MAP</button>
+        <button class="btn small" onclick="discoverBooks()">DISCOVER</button>
+      </div>
+      <div class="mapWrap">
+        <svg id="bookMap" viewBox="0 0 800 520"></svg>
+        <div class="mapHint">arraste • toque numa capa • conexões = afinidade temática</div>
+      </div>
+      <div id="mapDetail" class="card" style="margin-top:10px">
+        <p style="margin:0;color:var(--muted)">Adicione um livro. O mapa começa a crescer automaticamente.</p>
+      </div>
+    </section>
+
+    <section id="learn-sources" class="learnSub hidden">
+      <div class="card">
+        <div class="eyebrow">Source discipline</div>
+        <h3 style="margin-top:0">Nada de “confia”.</h3>
+        <p>As aulas internas indicam autores e obras relacionadas. PDFs importados ficam ligados às páginas de origem. Quando uma explicação vier do seu próprio livro, o app mostra a página.</p>
+      </div>
+      <div id="sourceList" class="list" style="margin-top:10px"></div>
+    </section>
+  </main>
+
+  <!-- NEURO -->
+  <main id="neuro" class="screen">
+    <div class="sectionTitle"><h2>Neuro</h2><span>regiões + redes + funções</span></div>
+    <div class="neuroStage">
+      <svg class="brainSvg" viewBox="0 0 600 330">
+        <path class="brainBase" d="M128 180c-15-57 21-111 82-127 34-9 65-3 88 11 26-18 70-20 102-1 35 21 49 54 43 83 30 15 45 47 36 78-10 34-42 57-78 55-24 25-64 35-99 22-26 17-65 16-90-4-36 5-72-17-84-50-8-22-7-45 0-67z"/>
+        <circle class="brainNode" cx="205" cy="115" r="13" onclick="showNeuro('pfc')"/><text class="brainNodeText" x="224" y="119">PFC</text>
+        <circle class="brainNode secondary" cx="327" cy="196" r="13" onclick="showNeuro('hippocampus')"/><text class="brainNodeText" x="346" y="200">Hippocampus</text>
+        <circle class="brainNode" cx="379" cy="169" r="11" onclick="showNeuro('amygdala')"/><text class="brainNodeText" x="396" y="173">Amygdala</text>
+        <circle class="brainNode secondary" cx="417" cy="111" r="12" onclick="showNeuro('language')"/><text class="brainNodeText" x="435" y="115">Language</text>
+        <circle class="brainNode" cx="288" cy="87" r="10" onclick="showNeuro('dmn')"/><text class="brainNodeText" x="303" y="91">DMN</text>
+      </svg>
+    </div>
+    <div id="neuroDetail" class="card" style="margin-top:11px"></div>
+  </main>
+
+  <!-- NOTES -->
+  <main id="notes" class="screen">
+    <div class="sectionTitle"><h2>Notes</h2><span id="noteCount">0 notes</span></div>
+    <div class="card">
+      <select id="noteType" class="select">
+        <option>Study note</option><option>Question</option><option>Insight</option><option>Definition</option><option>Normal note</option>
+      </select>
+      <input id="noteTitle" class="input" style="margin-top:8px" placeholder="Título da nota">
+      <textarea id="noteBody" class="textarea" style="margin-top:8px" placeholder="Escreva com suas próprias palavras…"></textarea>
+      <input id="noteTags" class="input" style="margin-top:8px" placeholder="tags separadas por vírgula">
+      <button class="btn primary" style="margin-top:9px;width:100%" onclick="saveNote()">SAVE NOTE</button>
+    </div>
+    <div id="notesList" class="list" style="margin-top:12px"></div>
+  </main>
+
+  <!-- PROFILE -->
+  <main id="profile" class="screen">
+    <div class="profileHead">
+      <div class="profileAvatar" id="profileAvatar">?</div>
+      <div>
+        <h2 id="profileName" style="margin:0">Student</h2>
+        <p id="profileBio" style="margin:5px 0;color:var(--muted);font-size:12px">Building a psychology knowledge map.</p>
+        <button class="btn small" onclick="openProfileEdit()">EDIT PROFILE</button>
+      </div>
+    </div>
+
+    <div class="grid">
+      <div class="card"><div class="metric" id="mBooks">0</div><div class="metricLabel">BOOKS</div></div>
+      <div class="card"><div class="metric" id="mNotes">0</div><div class="metricLabel">NOTES</div></div>
+      <div class="card"><div class="metric" id="mQuiz">0</div><div class="metricLabel">QUIZ ANSWERS</div></div>
+      <div class="card"><div class="metric" id="mSessions">0</div><div class="metricLabel">STUDY SESSIONS</div></div>
+    </div>
+
+    <div class="sectionTitle"><h2>Your knowledge</h2><span>desempenho dentro do app</span></div>
+    <div id="knowledgeBars"></div>
+
+    <div class="sectionTitle"><h2>Knowledge Map</h2><span>o que você conectou</span></div>
+    <div class="knowledge" id="knowledgeMap"></div>
+
+    <div class="sectionTitle"><h2>Data & Sync</h2><span>local-first</span></div>
+    <div class="card">
+      <div class="eyebrow">Anonymous device</div>
+      <div style="font-weight:950;font-size:18px" id="deviceId">PSY-…</div>
+      <p style="color:var(--muted);font-size:11px">O ID identifica este save local; não é seu nome nem sua conta.</p>
+      <div class="row wrap">
+        <button class="btn small" onclick="exportBackup()">EXPORT BACKUP</button>
+        <button class="btn small" onclick="document.getElementById('backupInput').click()">IMPORT</button>
+        <button class="btn small danger" onclick="resetApp()">RESET DATA</button>
+      </div>
+      <input id="backupInput" type="file" accept="application/json" hidden>
+      <p id="lastSaved" style="color:var(--muted);font-size:10px;margin-bottom:0"></p>
+    </div>
+  </main>
+</div>
+
+<div class="bottom">
+  <nav class="nav">
+    <button class="active" data-go="home" onclick="go('home')"><b>⌂</b>HOME</button>
+    <button data-go="learn" onclick="go('learn')"><b>⌘</b>LEARN</button>
+    <button data-go="neuro" onclick="go('neuro')"><b>◌</b>NEURO</button>
+    <button data-go="notes" onclick="go('notes')"><b>✎</b>NOTES</button>
+    <button data-go="profile" onclick="go('profile')"><b>◎</b>PROFILE</button>
+  </nav>
+</div>
+<div class="saved" id="savedToast">Saved ✓</div>
+
+<!-- GENERIC MODAL -->
+<div class="modal" id="modal"><div class="modalSheet">
+  <div class="modalHead"><h2 id="modalTitle">Modal</h2><button class="close" onclick="closeModal()">×</button></div>
+  <div id="modalBody"></div>
+</div></div>
+
+<script>
+/* =========================
+   PSYCHOSCOPE v0.1
+   Single-file mobile prototype
+   ========================= */
+
+const $=s=>document.querySelector(s);
+const $$=s=>[...document.querySelectorAll(s)];
+const nowISO=()=>new Date().toISOString();
+const esc=(s='')=>String(s).replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#039;'}[m]));
+const uid=(p='id')=>p+'_'+Math.random().toString(36).slice(2,9)+Date.now().toString(36).slice(-4);
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+
+const lessons=[
+ {id:'working-memory',area:'Cognitive',title:'Working Memory',sub:'Baddeley • attention • temporary manipulation',progress:25,
+  body:`Memória de trabalho é um conjunto de processos usados para manter e manipular informação por curtos períodos enquanto executamos uma tarefa. Modelos contemporâneos tratam isso como mais do que um simples “depósito curto”.`,
+  keys:['central executive','phonological loop','visuospatial sketchpad','episodic buffer'],
+  refs:['Baddeley & Hitch — Working Memory (1974)','Baddeley — Working Memory, Thought, and Action']},
+ {id:'operant',area:'Learning',title:'Operant Conditioning',sub:'Skinner • reinforcement • punishment',progress:10,
+  body:`No condicionamento operante, consequências alteram a probabilidade futura de respostas. “Positivo” e “negativo” descrevem adicionar ou remover estímulos; não significam bom ou ruim.`,
+  keys:['reinforcement','punishment','extinction','discriminative stimulus'],
+  refs:['B. F. Skinner — Science and Human Behavior','Cooper, Heron & Heward — Applied Behavior Analysis']},
+ {id:'biases',area:'Cognitive',title:'Judgment & Cognitive Biases',sub:'heuristics • framing • anchoring',progress:0,
+  body:`Heurísticas podem tornar julgamentos rápidos e eficientes, mas em certas condições produzem erros sistemáticos. O efeito depende da tarefa, do contexto e de como a informação é apresentada.`,
+  keys:['anchoring','availability','framing','base-rate neglect'],
+  refs:['Tversky & Kahneman — Judgment under Uncertainty: Heuristics and Biases']},
+ {id:'attachment',area:'Developmental',title:'Attachment',sub:'Bowlby • Ainsworth • development',progress:0,
+  body:`Teorias do apego descrevem como relações precoces de cuidado podem organizar expectativas e estratégias relacionais. Classificações de apego não devem ser tratadas como rótulos fixos de personalidade.`,
+  keys:['secure base','strange situation','internal working model'],
+  refs:['John Bowlby — Attachment and Loss','Mary Ainsworth et al. — Patterns of Attachment']},
+ {id:'cbt',area:'Clinical',title:'Cognitive Behavioral Therapy',sub:'Beck • cognition • behavior',progress:0,
+  body:`TCC é uma família de abordagens estruturadas que examinam relações entre cognições, emoções e comportamentos. Técnicas e formulações variam conforme problema, contexto e protocolo.`,
+  keys:['automatic thoughts','schemas','behavioral experiments','cognitive restructuring'],
+  refs:['Aaron T. Beck — Cognitive Therapy and the Emotional Disorders']},
+ {id:'social',area:'Social',title:'Social Influence',sub:'conformity • norms • situation',progress:0,
+  body:`Psicologia social estuda como o comportamento é influenciado por outras pessoas, normas e contextos. Resultados clássicos precisam ser lidos junto de replicações, críticas metodológicas e limites de generalização.`,
+  keys:['conformity','normative influence','informational influence'],
+  refs:['Solomon Asch — Opinions and Social Pressure']}
+];
+
+const neuroData={
+ pfc:{title:'Prefrontal Cortex',text:'Conjunto heterogêneo de regiões frontais envolvidas em controle cognitivo, planejamento, manutenção de metas e regulação do comportamento. Não funciona como um “CEO” isolado.',links:['Working Memory','Executive control','Decision making']},
+ hippocampus:{title:'Hippocampal formation',text:'Estruturas do lobo temporal medial importantes para formação e organização de certos tipos de memória declarativa e representação contextual/espacial.',links:['Episodic memory','Consolidation','H.M.']},
+ amygdala:{title:'Amygdala',text:'Conjunto de núcleos envolvidos em aprendizagem de relevância afetiva, saliência e respostas motivacionais. Reduzi-la a “centro do medo” é simplificação excessiva.',links:['Emotion','Threat learning','Salience']},
+ language:{title:'Language networks',text:'Linguagem depende de redes distribuídas frontais, temporais e parietais. Broca/Wernicke são historicamente importantes, mas o processamento real não cabe em dois pontos.',links:['Production','Comprehension','Aphasia']},
+ dmn:{title:'Default Mode Network',text:'Rede distribuída cuja atividade se relaciona a processos internos como pensamento autobiográfico, simulação e autorreferência, com dinâmica dependente da tarefa.',links:['Self-reference','Autobiographical memory','Internal cognition']}
+};
+
+const cases=[
+ {title:'Case 01 — Avoidance',intro:'Pessoa de 24 anos relata faltar a apresentações da faculdade por ansiedade intensa.',clues:['A dificuldade ocorre há cerca de 10 meses.','Antes das apresentações, há antecipação negativa e sintomas físicos.','Evitar a apresentação reduz a ansiedade imediatamente, mas aumenta problemas acadêmicos.'],
+ question:'Qual mecanismo comportamental é especialmente útil para investigar aqui?',opts:['Reforço negativo da esquiva','Punição positiva','Extinção espontânea','Memória episódica'],ans:0,explain:'A remoção imediata da ansiedade após evitar pode reforçar a esquiva. Isso é hipótese funcional; não é um diagnóstico.'},
+ {title:'Case 02 — Memory',intro:'Após uma lesão neurológica, uma pessoa conversa normalmente e mantém informação por segundos, mas apresenta grande dificuldade para formar novas memórias episódicas duradouras.',clues:['Habilidades aprendidas antes da lesão permanecem relativamente preservadas.','A repetição imediata de números ainda é possível.','Há comprometimento importante de estruturas temporais mediais.'],
+ question:'Qual sistema merece atenção especial?',opts:['Formação hipocampal','Córtex visual primário','Medula espinhal','Cerebelo apenas'],ans:0,explain:'O padrão lembra dissociações clássicas usadas para estudar sistemas de memória, embora casos reais exijam avaliação individual.'}
+];
+
+let state={
+ version:1,
+ deviceId:'',
+ profile:{name:'Student',bio:'Building a psychology knowledge map.',interests:['Cognitive','Clinical','Neuro'],weeklyGoal:5},
+ books:[],
+ notes:[],
+ quiz:{answered:0,correct:0,byArea:{}},
+ sessions:0,
+ activity:[],
+ lastSaved:null,
+ knowledge:{}
+};
+
+let db=null;
+let currentPdf=null;
+let currentPdfDoc=null;
+let readerPage=1;
+let mapTransform={x:0,y:0,scale:1};
+
+/* ---------- IndexedDB ---------- */
+function openDB(){
+ return new Promise((resolve,reject)=>{
+  const req=indexedDB.open('psychoscope-db',1);
+  req.onupgradeneeded=e=>{
+    const d=e.target.result;
+    if(!d.objectStoreNames.contains('kv')) d.createObjectStore('kv');
+    if(!d.objectStoreNames.contains('pdfs')) d.createObjectStore('pdfs');
+  };
+  req.onsuccess=e=>{db=e.target.result;resolve(db)};
+  req.onerror=()=>reject(req.error);
+ });
+}
+function idbGet(store,key){return new Promise((res,rej)=>{const r=db.transaction(store).objectStore(store).get(key);r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})}
+function idbSet(store,key,val){return new Promise((res,rej)=>{const t=db.transaction(store,'readwrite');t.objectStore(store).put(val,key);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+function idbDel(store,key){return new Promise((res,rej)=>{const t=db.transaction(store,'readwrite');t.objectStore(store).delete(key);t.oncomplete=()=>res();t.onerror=()=>rej(t.error)})}
+
+async function loadState(){
+ await openDB();
+ const saved=await idbGet('kv','state').catch(()=>null);
+ if(saved) state={...state,...saved,profile:{...state.profile,...saved.profile}};
+ if(!state.deviceId) state.deviceId='PSY-'+cryptoRandom(4)+'-'+cryptoRandom(4);
+ await saveState(false);
+}
+function cryptoRandom(n){
+ const a=new Uint8Array(n);crypto.getRandomValues(a);
+ return [...a].map(x=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[x%32]).join('');
+}
+async function saveState(show=true){
+ state.lastSaved=nowISO();
+ await idbSet('kv','state',state);
+ renderAll();
+ if(show) flashSaved();
+}
+function flashSaved(){const e=$('#savedToast');e.classList.add('show');setTimeout(()=>e.classList.remove('show'),1200)}
+function activity(type,label){state.activity.unshift({id:uid('a'),type,label,date:nowISO()});state.activity=state.activity.slice(0,50)}
+
+/* ---------- navigation ---------- */
+function go(id){
+ $$('.screen').forEach(s=>s.classList.toggle('active',s.id===id));
+ $$('.nav button').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
+ window.scrollTo({top:0,behavior:'smooth'});
+ if(id==='learn') renderBooks();
+ if(id==='profile') renderProfile();
+}
+function setLearnSub(name){
+ $$('.learnSub').forEach(x=>x.classList.add('hidden'));
+ $('#learn-'+name).classList.remove('hidden');
+ $$('#learnTabs .tab').forEach(t=>t.classList.toggle('active',t.dataset.sub===name));
+ if(name==='map') renderBookMap();
+}
+$('#learnTabs').addEventListener('click',e=>{const t=e.target.closest('.tab');if(t)setLearnSub(t.dataset.sub)});
+
+function openModule(which){
+ if(which==='cases') return openCases();
+ if(which==='lab') return openLab();
+ if(which==='review') return openReview();
+}
+
+/* ---------- modal ---------- */
+function openModal(title,html){$('#modalTitle').textContent=title;$('#modalBody').innerHTML=html;$('#modal').classList.add('show')}
+function closeModal(){ $('#modal').classList.remove('show'); currentPdfDoc=null; }
+$('#modal').addEventListener('click',e=>{if(e.target.id==='modal')closeModal()});
+
+/* ---------- Lessons ---------- */
+function renderLessons(list=lessons){
+ $('#lessonList').innerHTML=list.map(l=>`
+ <div class="item" onclick="openLesson('${l.id}')">
+  <div class="icon" style="margin:0">${l.area[0]}</div>
+  <div class="grow"><b>${esc(l.title)}</b><span>${esc(l.area)} • ${esc(l.sub)}</span>
+   <div class="progress" style="margin-top:7px"><i style="width:${l.progress}%"></i></div>
+  </div><span style="font-size:18px">›</span>
+ </div>`).join('');
+}
+function filterLessons(q){q=q.toLowerCase();renderLessons(lessons.filter(l=>(l.title+' '+l.area+' '+l.sub+' '+l.keys.join(' ')).toLowerCase().includes(q)))}
+function openLesson(id){
+ const l=lessons.find(x=>x.id===id); if(!l)return;
+ const fromBooks=findBookMentions(l.keys);
+ openModal(l.title,`
+   <div class="eyebrow">${esc(l.area)}</div>
+   <p style="font-size:15px;line-height:1.65">${esc(l.body)}</p>
+   <div class="sectionTitle"><h2>Key concepts</h2></div>
+   <div>${l.keys.map(k=>`<span class="tag">${esc(k)}</span>`).join('')}</div>
+   ${fromBooks.length?`<div class="sectionTitle"><h2>From your library</h2></div>${fromBooks.map(x=>`<div class="item"><div class="grow"><b>${esc(x.book.title)}</b><span>${esc(x.hit)}</span></div><button class="btn small" onclick="openPdfReader('${x.book.id}')">OPEN</button></div>`).join('')}`:''}
+   <div class="sectionTitle"><h2>Related sources</h2></div>
+   ${l.refs.map(r=>`<div class="item"><div class="grow"><b>${esc(r)}</b><span>Referenced by this lesson</span></div></div>`).join('')}
+   <div class="row wrap" style="margin-top:14px">
+    <button class="btn primary" onclick="completeLesson('${l.id}')">MARK STUDIED</button>
+    <button class="btn" onclick="makeConceptNote('${esc(l.title)}')">MAKE NOTE</button>
+   </div>`);
+}
+function findBookMentions(keys){
+ const out=[];
+ state.books.filter(b=>b.text).forEach(book=>{
+  const lower=book.text.toLowerCase();
+  for(const k of keys){const i=lower.indexOf(k.toLowerCase());if(i>=0){out.push({book,hit:'Encontrado no texto extraído: '+k});break}}
+ });
+ return out;
+}
+async function completeLesson(id){
+ const l=lessons.find(x=>x.id===id);l.progress=Math.min(100,l.progress+25);
+ state.knowledge[l.area]=(state.knowledge[l.area]||0)+1;
+ state.sessions++; activity('lesson','Studied '+l.title); await saveState(); closeModal(); renderLessons();
+}
+function makeConceptNote(title){closeModal();go('notes');$('#noteTitle').value=title;$('#noteType').value='Study note';$('#noteBody').focus()}
+
+/* ---------- Books / Open Library ---------- */
+function coverUrl(book,size='M'){
+ if(book.coverId) return `https://covers.openlibrary.org/b/id/${book.coverId}-${size}.jpg`;
+ if(book.isbn) return `https://covers.openlibrary.org/b/isbn/${book.isbn}-${size}.jpg`;
+ return '';
+}
+function coverHTML(b){
+ const url=coverUrl(b);
+ return url?`<img class="bookCover" src="${url}" onerror="this.outerHTML='<div class=&quot;fakeCover&quot;>${esc((b.title||'BOOK').slice(0,18))}</div>'">`:`<div class="fakeCover">${esc((b.title||'BOOK').slice(0,18))}</div>`;
+}
+function renderBooks(){
+ $('#libraryCount').textContent=state.books.length+' books';
+ $('#libraryList').innerHTML=state.books.length?state.books.map(b=>`
+  <div class="item">
+   ${coverHTML(b)}
+   <div class="grow"><b>${esc(b.title)}</b><span>${esc(b.author||'Unknown')} • ${esc(b.status||'Owned')}${b.pdf?' • PDF ✓':''}</span>
+    <div>${(b.subjects||[]).slice(0,3).map(s=>`<span class="tag">${esc(s)}</span>`).join('')}</div>
+   </div>
+   <button class="btn small" onclick="bookActions('${b.id}')">•••</button>
+  </div>`).join(''):`<div class="card"><p style="margin:0;color:var(--muted)">Sua biblioteca ainda está vazia. Pesquise um livro ou importe um PDF.</p></div>`;
+ renderBookMap(); renderProfile();
+}
+function openBookSearch(){
+ openModal('Find a book',`
+ <div class="row">
+  <input class="input" id="bookSearchQ" placeholder="Título, autor, ISBN…">
+  <button class="btn primary" onclick="searchBooks()">SEARCH</button>
+ </div>
+ <p style="font-size:10px;color:var(--muted)">A busca usa metadados públicos da Open Library.</p>
+ <div id="bookSearchResults" class="list"></div>`);
+ setTimeout(()=>$('#bookSearchQ')?.focus(),120);
+}
+async function searchBooks(){
+ const q=$('#bookSearchQ').value.trim();if(!q)return;
+ const box=$('#bookSearchResults');box.innerHTML='<div class="card"><p>Searching…</p></div>';
+ try{
+  const r=await fetch('https://openlibrary.org/search.json?q='+encodeURIComponent(q)+'&limit=12&fields=key,title,author_name,first_publish_year,cover_i,isbn,subject');
+  if(!r.ok)throw new Error('HTTP '+r.status);
+  const d=await r.json();
+  box.innerHTML=(d.docs||[]).map((x,i)=>{
+    const b={id:'ol_'+(x.key||uid()).replaceAll('/','_'),title:x.title,author:x.author_name?.[0]||'Unknown',year:x.first_publish_year||'',coverId:x.cover_i||null,isbn:x.isbn?.[0]||'',subjects:(x.subject||[]).slice(0,8)};
+    window.__bookResults=window.__bookResults||{};window.__bookResults[i]=b;
+    return `<div class="item">${b.coverId?`<img class="bookCover" src="https://covers.openlibrary.org/b/id/${b.coverId}-M.jpg">`:`<div class="fakeCover">${esc(b.title.slice(0,14))}</div>`}
+      <div class="grow"><b>${esc(b.title)}</b><span>${esc(b.author)}${b.year?' • '+b.year:''}</span></div>
+      <button class="btn small primary" onclick="addSearchBook(${i})">ADD</button></div>`;
+  }).join('')||'<div class="card"><p>Nada encontrado.</p></div>';
+ }catch(e){box.innerHTML=`<div class="callout">A busca falhou: ${esc(e.message)}. O resto do app continua funcionando offline.</div>`}
+}
+async function addSearchBook(i){
+ const b=window.__bookResults?.[i];if(!b)return;
+ if(state.books.some(x=>x.title===b.title&&x.author===b.author))return alert('Esse livro já está na biblioteca.');
+ b.status='Want to read';b.added=nowISO();b.pdf=false;b.text='';b.pages=0;b.notes=[];
+ state.books.push(b);activity('book','Added '+b.title);await saveState();closeModal();setLearnSub('books');renderBooks();
+}
+function bookActions(id){
+ const b=state.books.find(x=>x.id===id);if(!b)return;
+ openModal(b.title,`
+  <div class="row" style="align-items:flex-start">${coverHTML(b)}<div><b>${esc(b.author||'Unknown')}</b><p style="color:var(--muted);font-size:11px">${b.pages?b.pages+' pages • ':''}${b.pdf?'PDF indexed':'Catalog entry'}</p></div></div>
+  <div class="sectionTitle"><h2>Status</h2></div>
+  <select class="select" id="bookStatus"><option>Want to read</option><option>Owned</option><option>Reading</option><option>Finished</option></select>
+  <div class="row wrap" style="margin-top:10px">
+   ${b.pdf?`<button class="btn primary" onclick="openPdfReader('${b.id}')">READ PDF</button>`:''}
+   <button class="btn" onclick="explainWhy('${b.id}')">CONNECTIONS</button>
+   <button class="btn danger" onclick="deleteBook('${b.id}')">REMOVE</button>
+  </div>`);
+ setTimeout(()=>{$('#bookStatus').value=b.status||'Owned';$('#bookStatus').onchange=async e=>{b.status=e.target.value;await saveState()}},50);
+}
+async function deleteBook(id){
+ if(!confirm('Remover este livro da biblioteca?'))return;
+ const b=state.books.find(x=>x.id===id);
+ state.books=state.books.filter(x=>x.id!==id);await idbDel('pdfs',id).catch(()=>{});activity('book','Removed '+(b?.title||'book'));await saveState();closeModal();renderBooks();
+}
+
+/* ---------- PDF import / analysis ---------- */
+if(window.pdfjsLib) pdfjsLib.GlobalWorkerOptions.workerSrc='https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js';
+
+$('#pdfInput').addEventListener('change',async e=>{
+ const file=e.target.files[0]; if(!file)return;
+ const prog=$('#pdfProgress');prog.classList.remove('hidden');
+ try{
+  prog.textContent='Reading PDF…';
+  const buf=await file.arrayBuffer();
+  if(!window.pdfjsLib) throw new Error('PDF.js não carregou. Abra a versão hospedada no GitHub Pages.');
+  const doc=await pdfjsLib.getDocument({data:buf.slice(0)}).promise;
+  let pagesText=[], headings=[], all='';
+  for(let p=1;p<=doc.numPages;p++){
+    prog.textContent=`Analyzing PDF… page ${p} / ${doc.numPages}`;
+    const page=await doc.getPage(p);
+    const content=await page.getTextContent();
+    const items=content.items.map(i=>i.str).filter(Boolean);
+    const text=items.join(' ');
+    pagesText.push(text); all+=`\n[PAGE ${p}]\n`+text;
+    // heuristic heading candidates
+    for(const s of items){
+      const clean=s.trim();
+      if(clean.length>4 && clean.length<80 && (/^(chapter|capítulo|part|parte|introduction|introdução)\b/i.test(clean)||/^\d+(\.\d+)*\s+\D/.test(clean))) headings.push({page:p,title:clean});
+    }
+    if(p%5===0) await sleep(0);
+  }
+  const guessedTitle=(await doc.getMetadata().catch(()=>({info:{}}))).info?.Title || file.name.replace(/\.pdf$/i,'');
+  const textLower=all.toLowerCase();
+  const catalogConcepts=[...new Set(lessons.flatMap(x=>x.keys))];
+  const found=catalogConcepts.filter(k=>textLower.includes(k.toLowerCase())).slice(0,25);
+  const id=uid('pdf');
+  const book={id,title:guessedTitle,author:'Imported PDF',status:'Owned',pdf:true,pages:doc.numPages,text:all.slice(0,2500000),pageTexts:pagesText,headings:headings.slice(0,80),subjects:found.slice(0,8),concepts:found,added:nowISO(),fileName:file.name};
+  state.books.push(book);
+  // save binary if reasonable; otherwise reader works until reload and metadata remains
+  if(file.size<=35*1024*1024){
+    await idbSet('pdfs',id,{name:file.name,type:file.type,buffer:buf});
+    book.pdfStored=true;
+  }else book.pdfStored=false;
+  activity('pdf','Imported '+book.title);state.sessions++;
+  await saveState();
+  prog.innerHTML=`<b>PDF analyzed ✓</b><br>${doc.numPages} pages • ${found.length} known concepts found${book.pdfStored?' • file saved on this device':' • file too large to persist; metadata saved'}`;
+  renderBooks();
+ }catch(err){prog.textContent='PDF error: '+err.message}
+ e.target.value='';
+});
+
+/* ---------- PDF reader ---------- */
+async function openPdfReader(id){
+ const b=state.books.find(x=>x.id===id);if(!b)return;
+ const stored=await idbGet('pdfs',id).catch(()=>null);
+ if(!stored){alert('O PDF original não está salvo neste aparelho. Reimporte o arquivo para ler; sua ficha e análise continuam na biblioteca.');return}
+ currentPdf=b;readerPage=1;
+ currentPdfDoc=await pdfjsLib.getDocument({data:stored.buffer.slice(0)}).promise;
+ openModal(b.title,`
+   <div class="readerSearch">
+    <input class="input" id="readerQ" placeholder="Buscar no texto extraído…">
+    <button class="btn" onclick="readerFind()">FIND</button>
+   </div>
+   <div id="readerHit" class="callout hidden" style="margin:10px 0"></div>
+   <div class="pdfCanvasWrap"><canvas id="pdfCanvas"></canvas></div>
+   <div class="row" style="justify-content:center;margin-top:10px">
+    <button class="btn" onclick="readerMove(-1)">‹</button>
+    <span class="pill" id="readerPageLabel">Page 1 / ${currentPdfDoc.numPages}</span>
+    <button class="btn" onclick="readerMove(1)">›</button>
+   </div>
+   <div class="row wrap" style="margin-top:10px">
+    <button class="btn small" onclick="noteFromPage()">＋ NOTE FROM PAGE</button>
+    <button class="btn small" onclick="analyzeCurrentPage()">CONCEPTS ON PAGE</button>
+   </div>`);
+ setTimeout(()=>renderPdfPage(),30);
+}
+async function renderPdfPage(){
+ if(!currentPdfDoc)return;
+ const page=await currentPdfDoc.getPage(readerPage);
+ const canvas=$('#pdfCanvas');if(!canvas)return;
+ const base=page.getViewport({scale:1});
+ const max=Math.min(window.innerWidth-55,720);
+ const scale=Math.max(.55,max/base.width);
+ const vp=page.getViewport({scale});
+ canvas.width=vp.width;canvas.height=vp.height;
+ await page.render({canvasContext:canvas.getContext('2d'),viewport:vp}).promise;
+ $('#readerPageLabel').textContent=`Page ${readerPage} / ${currentPdfDoc.numPages}`;
+}
+function readerMove(d){if(!currentPdfDoc)return;readerPage=Math.max(1,Math.min(currentPdfDoc.numPages,readerPage+d));renderPdfPage()}
+function readerFind(){
+ const q=$('#readerQ').value.trim().toLowerCase();if(!q||!currentPdf)return;
+ const i=(currentPdf.pageTexts||[]).findIndex(x=>x.toLowerCase().includes(q));
+ const box=$('#readerHit');box.classList.remove('hidden');
+ if(i<0){box.textContent='Not found in extracted text.';return}
+ readerPage=i+1;box.innerHTML=`Found on page <b>${readerPage}</b>.`;renderPdfPage();
+}
+function analyzeCurrentPage(){
+ const text=currentPdf?.pageTexts?.[readerPage-1]?.toLowerCase()||'';
+ const concepts=[...new Set(lessons.flatMap(l=>l.keys))].filter(k=>text.includes(k.toLowerCase()));
+ const box=$('#readerHit');box.classList.remove('hidden');box.innerHTML=concepts.length?`Concepts recognized: ${concepts.map(c=>`<span class="tag">${esc(c)}</span>`).join(' ')}`:'Nenhum conceito do catálogo interno reconhecido nesta página.';
+}
+function noteFromPage(){
+ const title=`${currentPdf.title} — p. ${readerPage}`;
+ closeModal();go('notes');$('#noteType').value='Study note';$('#noteTitle').value=title;$('#noteTags').value='book, '+currentPdf.title;$('#noteBody').focus();
+}
+
+/* ---------- Book Map ---------- */
+function similarity(a,b){
+ const A=new Set((a.subjects||[]).map(x=>x.toLowerCase()).concat(tokenize(a.title)));
+ const B=new Set((b.subjects||[]).map(x=>x.toLowerCase()).concat(tokenize(b.title)));
+ let common=0;A.forEach(x=>B.has(x)&&common++);
+ return common;
+}
+function tokenize(s=''){return s.toLowerCase().split(/[^a-zà-ÿ0-9]+/).filter(x=>x.length>3)}
+function renderBookMap(){
+ const svg=$('#bookMap');if(!svg)return;
+ const books=state.books.slice(0,30);
+ if(!books.length){svg.innerHTML=`<text x="400" y="260" text-anchor="middle" fill="#777f91" font-size="15">Add your first book</text>`;return}
+ const cx=400,cy=255,r=Math.min(190,70+books.length*9);
+ const pos=books.map((b,i)=>{
+   const a=(i/books.length)*Math.PI*2-Math.PI/2;
+   const ring=i===0?0:r+(i%3)*25;
+   return {x:i===0?cx:cx+Math.cos(a)*ring,y:i===0?cy:cy+Math.sin(a)*ring};
+ });
+ let lines='';
+ for(let i=0;i<books.length;i++)for(let j=i+1;j<books.length;j++){
+   const s=similarity(books[i],books[j]);if(s>0||i===0&&j<4) lines+=`<line class="mapLine ${s>2?'strong':''}" x1="${pos[i].x}" y1="${pos[i].y}" x2="${pos[j].x}" y2="${pos[j].y}"/>`;
+ }
+ let nodes=books.map((b,i)=>{
+  const p=pos[i],img=coverUrl(b,'S');
+  return `<g class="mapNode ${b.status==='Owned'||b.pdf?'owned':''}" transform="translate(${p.x-31} ${p.y-44})" onclick="mapSelect('${b.id}')">
+   <rect rx="7" width="62" height="88"></rect>
+   ${img?`<image class="bookImage" href="${img}" x="2" y="2" width="58" height="84" preserveAspectRatio="xMidYMid slice"/>`:`<text x="31" y="42" text-anchor="middle">${esc(b.title.slice(0,12))}</text>`}
+  </g>`;
+ }).join('');
+ svg.innerHTML=`<g id="mapWorld" transform="translate(${mapTransform.x} ${mapTransform.y}) scale(${mapTransform.scale})">${lines}${nodes}</g>`;
+}
+function mapSelect(id){
+ const b=state.books.find(x=>x.id===id);if(!b)return;
+ const rel=state.books.filter(x=>x.id!==id).map(x=>({b:x,s:similarity(b,x)})).sort((a,z)=>z.s-a.s).slice(0,3);
+ $('#mapDetail').innerHTML=`<div class="row">${coverHTML(b)}<div><b>${esc(b.title)}</b><p style="color:var(--muted);font-size:11px;margin:4px 0">${esc(b.author)}</p><span class="tag">${esc(b.status||'Owned')}</span>${b.pdf?'<span class="tag">PDF ✓</span>':''}</div></div>
+ ${rel.length?`<p style="font-size:11px;color:var(--muted)">Strongest connections: ${rel.map(x=>esc(x.b.title)).join(' • ')}</p>`:''}`;
+}
+function fitMap(){mapTransform={x:0,y:0,scale:1};renderBookMap()}
+function explainWhy(id){closeModal();setLearnSub('map');mapSelect(id)}
+async function discoverBooks(){
+ const owned=state.books[0];if(!owned){openBookSearch();return}
+ openModal('Discover',`<p>Buscando livros relacionados a <b>${esc(owned.title)}</b>…</p><div id="discoverResults" class="list"></div>`);
+ try{
+  const term=(owned.subjects?.[0]||tokenize(owned.title)[0]||'psychology');
+  const r=await fetch('https://openlibrary.org/search.json?subject='+encodeURIComponent(term)+'&limit=10&fields=key,title,author_name,cover_i,isbn,subject,first_publish_year');
+  const d=await r.json();
+  $('#discoverResults').innerHTML=(d.docs||[]).filter(x=>x.title!==owned.title).map((x,i)=>{
+   const b={id:'ol_'+(x.key||uid()).replaceAll('/','_'),title:x.title,author:x.author_name?.[0]||'Unknown',year:x.first_publish_year||'',coverId:x.cover_i||null,isbn:x.isbn?.[0]||'',subjects:(x.subject||[]).slice(0,8)};
+   window.__discover=window.__discover||{};window.__discover[i]=b;
+   return `<div class="item">${b.coverId?`<img class="bookCover" src="https://covers.openlibrary.org/b/id/${b.coverId}-M.jpg">`:`<div class="fakeCover">${esc(b.title.slice(0,14))}</div>`}<div class="grow"><b>${esc(b.title)}</b><span>${esc(b.author)}</span><span>Why: shared subject “${esc(term)}”</span></div><button class="btn small" onclick="addDiscover(${i})">ADD</button></div>`
+  }).join('');
+ }catch(e){$('#discoverResults').innerHTML='<div class="callout">Discover unavailable right now. Your local library still works.</div>'}
+}
+async function addDiscover(i){const b=window.__discover?.[i];if(!b)return;b.status='Want to read';b.added=nowISO();b.pdf=false;b.text='';state.books.push(b);await saveState();renderBooks();toastText('Book added')}
+
+/* map pan/zoom */
+let pan=null;
+$('#bookMap').addEventListener('pointerdown',e=>{pan={x:e.clientX,y:e.clientY,ox:mapTransform.x,oy:mapTransform.y};$('#bookMap').setPointerCapture(e.pointerId)});
+$('#bookMap').addEventListener('pointermove',e=>{if(!pan)return;mapTransform.x=pan.ox+(e.clientX-pan.x);mapTransform.y=pan.oy+(e.clientY-pan.y);const w=$('#mapWorld');if(w)w.setAttribute('transform',`translate(${mapTransform.x} ${mapTransform.y}) scale(${mapTransform.scale})`)});
+$('#bookMap').addEventListener('pointerup',()=>pan=null);
+$('#bookMap').addEventListener('wheel',e=>{e.preventDefault();mapTransform.scale=Math.max(.55,Math.min(2,mapTransform.scale*(e.deltaY>0?.9:1.1)));renderBookMap()},{passive:false});
+
+/* ---------- Notes ---------- */
+async function saveNote(){
+ const title=$('#noteTitle').value.trim(),body=$('#noteBody').value.trim();if(!title&&!body)return;
+ const n={id:uid('note'),type:$('#noteType').value,title:title||'Untitled note',body,tags:$('#noteTags').value.split(',').map(x=>x.trim()).filter(Boolean),date:nowISO()};
+ state.notes.unshift(n);for(const t of n.tags)state.knowledge[t]=(state.knowledge[t]||0)+1;
+ activity('note','Created '+n.title);await saveState();
+ $('#noteTitle').value='';$('#noteBody').value='';$('#noteTags').value='';renderNotes();
+}
+function renderNotes(){
+ $('#noteCount').textContent=state.notes.length+' notes';
+ $('#notesList').innerHTML=state.notes.length?state.notes.map(n=>`
+ <div class="card" onclick="openNote('${n.id}')"><div class="noteType">${esc(n.type)}</div><h3>${esc(n.title)}</h3><p>${esc(n.body.slice(0,150))}${n.body.length>150?'…':''}</p><div>${n.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div></div>`).join(''):`<div class="card"><p style="margin:0;color:var(--muted)">Suas próprias palavras vão aparecer aqui.</p></div>`;
+ $('#homeNotes').innerHTML=state.notes.slice(0,3).map(n=>`<div class="item"><div class="grow"><b>${esc(n.title)}</b><span>${esc(n.type)} • ${new Date(n.date).toLocaleDateString('pt-BR')}</span></div></div>`).join('')||'<div class="card"><p style="margin:0;color:var(--muted)">Nenhuma nota ainda.</p></div>';
+}
+function openNote(id){
+ const n=state.notes.find(x=>x.id===id);if(!n)return;
+ openModal(n.title,`<div class="noteType">${esc(n.type)}</div><p style="line-height:1.65;white-space:pre-wrap">${esc(n.body)}</p><div>${n.tags.map(t=>`<span class="tag">${esc(t)}</span>`).join('')}</div><button class="btn danger" style="margin-top:15px" onclick="deleteNote('${n.id}')">DELETE NOTE</button>`);
+}
+async function deleteNote(id){state.notes=state.notes.filter(x=>x.id!==id);await saveState();closeModal();renderNotes()}
+
+/* ---------- Neuro ---------- */
+function showNeuro(id){
+ const n=neuroData[id];$('#neuroDetail').innerHTML=`<div class="eyebrow">Interactive neuro</div><h3>${esc(n.title)}</h3><p>${esc(n.text)}</p><div>${n.links.map(x=>`<span class="tag">${esc(x)}</span>`).join('')}</div><button class="btn small" style="margin-top:12px" onclick="go('notes');document.getElementById('noteTitle').value='${esc(n.title)}'">MAKE NOTE</button>`;
+}
+
+/* ---------- Cases ---------- */
+function openCases(){
+ let i=0,clue=0;
+ const render=()=>{
+  const c=cases[i];
+  openModal(c.title,`<div class="eyebrow">Educational fictional case</div><p style="font-size:16px;line-height:1.55">${esc(c.intro)}</p><div id="caseClues">${c.clues.slice(0,clue).map(x=>`<div class="callout" style="margin:7px 0">${esc(x)}</div>`).join('')}</div>
+  ${clue<c.clues.length?`<button class="btn primary" id="moreClue">ASK FOR MORE INFORMATION</button>`:`<div class="quizQ">${esc(c.question)}</div><div id="caseOpts">${c.opts.map((o,j)=>`<button class="option" data-i="${j}">${esc(o)}</button>`).join('')}</div><div id="caseExplain"></div>`}`);
+  if(clue<c.clues.length) setTimeout(()=>$('#moreClue').onclick=()=>{clue++;render()},0);
+  else setTimeout(()=>$$('#caseOpts .option').forEach(b=>b.onclick=async()=>{
+    const j=+b.dataset.i;$$('#caseOpts .option').forEach((x,k)=>x.classList.add(k===c.ans?'correct':k===j?'wrong':''));
+    $('#caseExplain').innerHTML=`<div class="callout" style="margin-top:10px">${esc(c.explain)}</div>`;
+    state.quiz.answered++;if(j===c.ans)state.quiz.correct++;state.knowledge['Clinical reasoning']=(state.knowledge['Clinical reasoning']||0)+1;activity('case','Completed '+c.title);await saveState();
+  }),0);
+ };render();
+}
+
+/* ---------- Lab ---------- */
+function openLab(){
+ openModal('Cognitive Lab',`<div class="tabs"><button class="tab active" onclick="startStroop()">STROOP</button><button class="tab" onclick="startAnchor()">ANCHORING</button></div><div id="labContent"><div class="card"><p>Escolha um experimento. Os resultados são demonstrações educacionais, não avaliação psicológica.</p></div></div>`);
+}
+let stroopStart=0,stroopCorrect='';
+function startStroop(){
+ const colors=[['VERMELHO','#ef4444'],['AZUL','#3b82f6'],['VERDE','#22c55e'],['AMARELO','#eab308']];
+ const word=colors[Math.floor(Math.random()*colors.length)][0],ink=colors[Math.floor(Math.random()*colors.length)];
+ stroopCorrect=ink[0];stroopStart=performance.now();
+ $('#labContent').innerHTML=`<div class="labBox"><p style="color:var(--muted)">Ignore a palavra. Toque na COR da tinta.</p><div class="stroopWord" style="color:${ink[1]}">${word}</div><div class="answerGrid">${colors.map(c=>`<button class="btn" onclick="stroopAnswer('${c[0]}')">${c[0]}</button>`).join('')}</div></div>`;
+}
+async function stroopAnswer(a){
+ const ms=Math.round(performance.now()-stroopStart),ok=a===stroopCorrect;
+ $('#labContent').innerHTML=`<div class="card"><h3>${ok?'Correct ✓':'Not this time'}</h3><p>${ms} ms. O Stroop ilustra interferência entre leitura automatizada e nomeação de cor.</p><button class="btn primary" onclick="startStroop()">AGAIN</button></div>`;
+ state.quiz.answered++;if(ok)state.quiz.correct++;state.knowledge['Attention']=(state.knowledge['Attention']||0)+1;activity('lab','Stroop '+ms+'ms');await saveState();
+}
+function startAnchor(){
+ const anchor=Math.random()<.5?10:65;
+ $('#labContent').innerHTML=`<div class="card"><div class="eyebrow">Anchoring demo</div><h3>Você acha que a porcentagem de países africanos na ONU é maior ou menor que ${anchor}%?</h3><select id="anchorHL" class="select"><option>Maior</option><option>Menor</option></select><input id="anchorGuess" class="input" style="margin-top:8px" type="number" min="0" max="100" placeholder="Agora estime a porcentagem"><button class="btn primary" style="margin-top:8px" onclick="finishAnchor(${anchor})">SUBMIT</button></div>`;
+}
+async function finishAnchor(anchor){
+ const g=$('#anchorGuess').value;
+ $('#labContent').innerHTML=`<div class="callout">Seu palpite foi ${esc(g||'?')}%. O número inicial (${anchor}%) foi arbitrário. Em experimentos de ancoragem, valores iniciais podem deslocar estimativas posteriores. Uma tentativa individual não prova que você “caiu no viés”.</div>`;
+ state.knowledge['Judgment']=(state.knowledge['Judgment']||0)+1;activity('lab','Anchoring demo');await saveState();
+}
+
+/* ---------- Review ---------- */
+function openReview(){
+ const pool=[
+  {q:'Reforço negativo significa…',o:['remover um estímulo e aumentar um comportamento','aplicar uma punição','reduzir sempre um comportamento','uma consequência moralmente ruim'],a:0,area:'Learning'},
+  {q:'Qual descrição evita simplificar demais a amígdala?',o:['um centro exclusivo do medo','núcleos envolvidos em relevância afetiva e aprendizagem','a sede da memória episódica','uma área apenas motora'],a:1,area:'Neuro'},
+  {q:'Working memory envolve…',o:['apenas armazenamento passivo','manutenção e manipulação temporária de informação','somente memória autobiográfica','apenas informação visual'],a:1,area:'Cognitive'}
+ ];
+ const q=pool[Math.floor(Math.random()*pool.length)];
+ window.__quizQ=q;
+ openModal('Review',`<div class="eyebrow">${q.area}</div><div class="quizQ">${esc(q.q)}</div><div id="reviewOpts">${q.o.map((x,i)=>`<button class="option" onclick="reviewAnswer(${i})">${esc(x)}</button>`).join('')}</div><div id="reviewExplain"></div>`);
+}
+async function reviewAnswer(i){
+ const q=window.__quizQ;$$('#reviewOpts .option').forEach((b,k)=>b.classList.add(k===q.a?'correct':k===i?'wrong':''));
+ $('#reviewExplain').innerHTML=`<div class="callout" style="margin-top:10px">${i===q.a?'Boa.':'Revise esse conceito no Learn.'}</div><button class="btn primary" style="margin-top:10px" onclick="openReview()">NEXT</button>`;
+ state.quiz.answered++;if(i===q.a)state.quiz.correct++;state.quiz.byArea[q.area]=state.quiz.byArea[q.area]||{a:0,c:0};state.quiz.byArea[q.area].a++;if(i===q.a)state.quiz.byArea[q.area].c++;
+ state.knowledge[q.area]=(state.knowledge[q.area]||0)+1;activity('review','Answered '+q.area+' question');await saveState();
+}
+
+/* ---------- Profile ---------- */
+function initials(){return (state.profile.name||'?').trim().split(/\s+/).slice(0,2).map(x=>x[0]).join('').toUpperCase()}
+function renderProfile(){
+ $('#profileName').textContent=state.profile.name;$('#profileBio').textContent=state.profile.bio;$('#profileAvatar').textContent=initials();$('#topAvatar').textContent=initials();
+ $('#mBooks').textContent=state.books.length;$('#mNotes').textContent=state.notes.length;$('#mQuiz').textContent=state.quiz.answered;$('#mSessions').textContent=state.sessions;
+ $('#deviceId').textContent=state.deviceId;$('#lastSaved').textContent=state.lastSaved?'Last saved: '+new Date(state.lastSaved).toLocaleString('pt-BR'):'';
+ const areas=['Cognitive','Learning','Clinical','Developmental','Social','Neuro'];
+ $('#knowledgeBars').innerHTML=areas.map(a=>{
+   const qa=state.quiz.byArea[a];const score=qa?Math.round(qa.c/qa.a*100):Math.min(100,(state.knowledge[a]||0)*12);
+   return `<div class="card" style="margin:7px 0"><div class="row" style="justify-content:space-between"><b>${a}</b><span style="font-size:11px;color:var(--muted)">${score}% activity mastery</span></div><div class="progress" style="margin-top:8px"><i style="width:${score}%"></i></div></div>`;
+ }).join('');
+ const ks=Object.entries(state.knowledge).sort((a,b)=>b[1]-a[1]).slice(0,12);
+ $('#knowledgeMap').innerHTML=ks.length?ks.map(([k,v])=>`<div class="k"><b>${esc(k)}</b><p style="font-size:10px;color:var(--muted);margin:4px 0">${v} connections</p></div>`).join(''):'<div class="k"><b>Your map is empty</b><p style="font-size:10px;color:var(--muted)">Study, read and take notes.</p></div>';
+}
+function openProfileEdit(){
+ openModal('Edit profile',`<label class="eyebrow">Name / nickname</label><input class="input" id="pName" value="${esc(state.profile.name)}"><label class="eyebrow" style="display:block;margin-top:12px">Bio</label><textarea class="textarea" id="pBio">${esc(state.profile.bio)}</textarea><label class="eyebrow" style="display:block;margin-top:12px">Interests</label><input class="input" id="pInterests" value="${esc(state.profile.interests.join(', '))}"><label class="eyebrow" style="display:block;margin-top:12px">Weekly sessions goal</label><input class="input" type="number" min="1" max="30" id="pGoal" value="${state.profile.weeklyGoal}"><button class="btn primary" style="margin-top:12px;width:100%" onclick="saveProfile()">SAVE PROFILE</button>`);
+}
+async function saveProfile(){
+ state.profile.name=$('#pName').value.trim()||'Student';state.profile.bio=$('#pBio').value.trim();state.profile.interests=$('#pInterests').value.split(',').map(x=>x.trim()).filter(Boolean);state.profile.weeklyGoal=Math.max(1,+$('#pGoal').value||5);await saveState();closeModal();renderProfile();
+}
+
+/* ---------- backup ---------- */
+async function exportBackup(){
+ const payload={app:'PSYCHOSCOPE',exportedAt:nowISO(),state};
+ const blob=new Blob([JSON.stringify(payload,null,2)],{type:'application/json'}),a=document.createElement('a');
+ a.href=URL.createObjectURL(blob);a.download='psychoscope-backup-'+new Date().toISOString().slice(0,10)+'.json';a.click();URL.revokeObjectURL(a.href);
+}
+$('#backupInput').addEventListener('change',async e=>{
+ const f=e.target.files[0];if(!f)return;
+ try{const d=JSON.parse(await f.text());if(!d.state)throw new Error('Invalid backup');state=d.state;await saveState();alert('Backup restored. PDFs precisam ser reanexados se não estiverem neste aparelho.')}catch(err){alert('Backup error: '+err.message)}
+ e.target.value='';
+});
+async function resetApp(){
+ if(!confirm('Apagar perfil, progresso, biblioteca e notas deste navegador?'))return;
+ const ids=state.books.map(b=>b.id);for(const id of ids)await idbDel('pdfs',id).catch(()=>{});
+ state={version:1,deviceId:'PSY-'+cryptoRandom(4)+'-'+cryptoRandom(4),profile:{name:'Student',bio:'Building a psychology knowledge map.',interests:['Cognitive','Clinical','Neuro'],weeklyGoal:5},books:[],notes:[],quiz:{answered:0,correct:0,byArea:{}},sessions:0,activity:[],lastSaved:null,knowledge:{}};
+ await saveState();go('home');
+}
+
+/* ---------- sources ---------- */
+function renderSources(){
+ const refs=[...new Set(lessons.flatMap(l=>l.refs))];
+ $('#sourceList').innerHTML=refs.map(r=>`<div class="item"><div class="grow"><b>${esc(r)}</b><span>Related to built-in Learn material</span></div></div>`).join('');
+}
+
+/* ---------- global render ---------- */
+function renderHome(){
+ const n=state.profile.name&&state.profile.name!=='Student'?', '+state.profile.name.split(' ')[0]:'';
+ const h=new Date().getHours();$('#hello').textContent=(h<12?'Bom dia':h<18?'Boa tarde':'Boa noite')+n+'.';
+ const goal=state.profile.weeklyGoal||5;$('#weeklyLabel').textContent=Math.min(state.sessions,goal)+' / '+goal+' sessões';$('#weeklyBar').style.width=Math.min(100,state.sessions/goal*100)+'%';
+}
+function renderAll(){renderHome();renderLessons();renderBooks();renderNotes();renderProfile();renderSources();showNeuro('hippocampus')}
+function toastText(t){const e=$('#savedToast');e.textContent=t;e.classList.add('show');setTimeout(()=>{e.classList.remove('show');e.textContent='Saved ✓'},1400)}
+
+/* ---------- first run ---------- */
+(async()=>{
+ try{
+  await loadState();
+  renderAll();
+  if(!state.profile.name||state.profile.name==='Student'){
+   setTimeout(()=>openModal('Welcome',`<div class="eyebrow">Local-first profile</div><h3>Como você quer ser chamado?</h3><p style="color:var(--muted)">Sem conta. Um ID anônimo já foi criado para este save.</p><input class="input" id="welcomeName" placeholder="Nome ou apelido"><button class="btn primary" style="width:100%;margin-top:9px" onclick="welcomeSave()">START STUDYING</button>`),250);
+  }
+ }catch(e){
+  document.body.innerHTML='<div style="padding:30px;color:white;font-family:sans-serif"><h2>Database error</h2><p>'+esc(e.message)+'</p></div>';
+ }
+})();
+async function welcomeSave(){state.profile.name=$('#welcomeName').value.trim()||'Student';await saveState();closeModal();renderAll()}
+</script>
+</body>
+</html>
